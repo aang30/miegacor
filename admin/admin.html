@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Panel - Mie Gacor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap");
+      body {
+        font-family: "Montserrat", sans-serif;
+      }
+    </style>
+  </head>
+  <body class="bg-slate-100 p-4 md:p-10">
+    <div class="max-w-4xl mx-auto">
+      <div
+        class="flex flex-col md:flex-row justify-between items-center mb-10 gap-4"
+      >
+        <h1 class="text-3xl font-black italic uppercase text-red-700">
+          Admin <span class="text-slate-800">Panel</span>
+        </h1>
+        <a
+          href="../index.html"
+          class="bg-slate-800 text-white px-6 py-2 rounded-full font-bold text-sm hover:bg-red-600 transition shadow-lg"
+        >
+          <i class="fas fa-eye mr-2"></i> Lihat Website
+        </a>
+      </div>
+
+      <div
+        class="bg-white p-8 rounded-3xl shadow-xl border border-slate-200 mb-10"
+      >
+        <h2
+          id="formTitle"
+          class="text-xl font-black mb-6 uppercase italic text-slate-700"
+        >
+          Tambah Menu <span class="text-red-600">Baru</span>
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <input type="hidden" id="editIndex" value="-1" />
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-400 mb-2"
+              >Nama Makanan/Minuman</label
+            >
+            <input
+              type="text"
+              id="menuName"
+              placeholder="Contoh: Mie Setan"
+              class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-red-500 outline-none transition"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-400 mb-2"
+              >Harga (Angka Saja)</label
+            >
+            <input
+              type="number"
+              id="menuPrice"
+              placeholder="Contoh: 15000"
+              class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-red-500 outline-none transition"
+            />
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold uppercase text-slate-400 mb-2"
+              >Upload Gambar (Kosongkan jika tidak ingin ganti saat edit)</label
+            >
+            <input
+              type="file"
+              id="menuImageFile"
+              accept="image/*"
+              class="w-full p-3 bg-slate-50 border border-slate-200 rounded-2xl cursor-pointer"
+            />
+          </div>
+        </div>
+        <div class="flex gap-4">
+          <button
+            id="btnSave"
+            onclick="processData()"
+            class="mt-8 flex-grow bg-red-600 text-white py-4 rounded-2xl font-black text-lg hover:bg-red-700 transition shadow-lg uppercase tracking-widest"
+          >
+            <i class="fas fa-save mr-2"></i> Simpan Menu
+          </button>
+          <button
+            id="btnCancel"
+            onclick="resetForm()"
+            class="mt-8 hidden bg-slate-200 text-slate-600 py-4 px-8 rounded-2xl font-bold hover:bg-slate-300 transition"
+          >
+            Batal
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white p-8 rounded-3xl shadow-xl border border-slate-200">
+        <h2 class="text-xl font-black mb-6 uppercase italic text-slate-700">
+          Daftar Menu <span class="text-red-600">Aktif</span>
+        </h2>
+        <div id="admin-menu-list" class="grid grid-cols-1 gap-4"></div>
+      </div>
+    </div>
+
+    <script>
+      const password = prompt("Masukkan Password Admin:");
+      if (password !== "gacor123") {
+        alert("Akses Ditolak!");
+        window.location.href = "../index.html";
+      }
+
+      let currentMenus =
+        JSON.parse(localStorage.getItem("mie_gacor_menus")) || [];
+
+      function processData() {
+        const name = document.getElementById("menuName").value;
+        const price = document.getElementById("menuPrice").value;
+        const index = parseInt(document.getElementById("editIndex").value);
+        const fileInput = document.getElementById("menuImageFile");
+        const file = fileInput.files[0];
+
+        if (!name || !price) return alert("Nama dan Harga wajib diisi!");
+
+        if (file) {
+          const reader = new FileReader();
+          reader.onloadend = function () {
+            saveAction(name, price, reader.result, index);
+          };
+          reader.readAsDataURL(file);
+        } else {
+          // Jika edit tapi tidak ganti gambar, pakai gambar lama
+          const oldImage = index !== -1 ? currentMenus[index].image : "";
+          if (index === -1) return alert("Pilih gambar untuk menu baru!");
+          saveAction(name, price, oldImage, index);
+        }
+      }
+
+      function saveAction(name, price, imageData, index) {
+        if (index === -1) {
+          currentMenus.push({ name, price: parseInt(price), image: imageData });
+        } else {
+          currentMenus[index] = {
+            name,
+            price: parseInt(price),
+            image: imageData,
+          };
+        }
+
+        localStorage.setItem("mie_gacor_menus", JSON.stringify(currentMenus));
+        alert("Data berhasil diperbarui!");
+        resetForm();
+        loadAdminMenus();
+      }
+
+      function loadAdminMenus() {
+        const list = document.getElementById("admin-menu-list");
+        currentMenus =
+          JSON.parse(localStorage.getItem("mie_gacor_menus")) || [];
+
+        if (currentMenus.length === 0) {
+          list.innerHTML =
+            '<p class="text-center text-slate-400 italic">Belum ada menu.</p>';
+          return;
+        }
+
+        list.innerHTML = currentMenus
+          .map(
+            (m, index) => `
+          <div class="flex justify-between items-center p-4 bg-slate-50 rounded-2xl border border-slate-100">
+            <div class="flex items-center gap-4">
+              <img src="${m.image}" class="w-16 h-16 rounded-xl object-cover shadow-sm">
+              <div>
+                <p class="font-black text-slate-800">${m.name}</p>
+                <p class="text-sm font-bold text-red-600">Rp ${m.price.toLocaleString()}</p>
+              </div>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="startEdit(${index})" class="text-blue-500 w-10 h-10 hover:bg-blue-500 hover:text-white rounded-lg transition border border-blue-100">
+                  <i class="fas fa-edit"></i>
+                </button>
+                <button onclick="deleteMenu(${index})" class="text-red-500 w-10 h-10 hover:bg-red-500 hover:text-white rounded-lg transition border border-red-100">
+                  <i class="fas fa-trash-alt"></i>
+                </button>
+            </div>
+          </div>
+        `,
+          )
+          .join("");
+      }
+
+      function startEdit(index) {
+        const item = currentMenus[index];
+        document.getElementById("menuName").value = item.name;
+        document.getElementById("menuPrice").value = item.price;
+        document.getElementById("editIndex").value = index;
+
+        // Ubah UI Form
+        document.getElementById("formTitle").innerHTML =
+          'Edit Menu <span class="text-blue-600">Terpilih</span>';
+        document.getElementById("btnSave").innerHTML =
+          '<i class="fas fa-sync mr-2"></i> Update Menu';
+        document.getElementById("btnSave").className = document
+          .getElementById("btnSave")
+          .className.replace("bg-red-600", "bg-blue-600")
+          .replace("hover:bg-red-700", "hover:bg-blue-700");
+        document.getElementById("btnCancel").classList.remove("hidden");
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function resetForm() {
+        document.getElementById("menuName").value = "";
+        document.getElementById("menuPrice").value = "";
+        document.getElementById("menuImageFile").value = "";
+        document.getElementById("editIndex").value = "-1";
+
+        document.getElementById("formTitle").innerHTML =
+          'Tambah Menu <span class="text-red-600">Baru</span>';
+        document.getElementById("btnSave").innerHTML =
+          '<i class="fas fa-plus-circle mr-2"></i> Simpan Menu';
+        document.getElementById("btnSave").className = document
+          .getElementById("btnSave")
+          .className.replace("bg-blue-600", "bg-red-600")
+          .replace("hover:bg-blue-700", "hover:bg-red-700");
+        document.getElementById("btnCancel").classList.add("hidden");
+      }
+
+      function deleteMenu(index) {
+        if (confirm("Hapus menu ini?")) {
+          currentMenus.splice(index, 1);
+          localStorage.setItem("mie_gacor_menus", JSON.stringify(currentMenus));
+          loadAdminMenus();
+        }
+      }
+      loadAdminMenus();
+    </script>
+  </body>
+</html>

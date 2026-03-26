@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mie Gacor - Pedasnya Juara!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      /* Animasi muncul dari bawah untuk mobile, dari samping untuk desktop */
+      @keyframes slideInMobile {
+        from {
+          transform: translateY(100%);
+        }
+        to {
+          transform: translateY(0);
+        }
+      }
+      @keyframes slideInDesktop {
+        from {
+          transform: translateX(100%);
+        }
+        to {
+          transform: translateX(0);
+        }
+      }
+
+      .cart-open {
+        display: flex !important;
+        animation: slideInMobile 0.4s ease-out;
+      }
+
+      @media (min-width: 768px) {
+        .cart-open {
+          animation: slideInDesktop 0.4s ease-out;
+        }
+      }
+
+      /* Overlay gelap di belakang keranjang */
+      #cart-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 90;
+      }
+    </style>
+  </head>
+  <body class="bg-slate-50 text-slate-800">
+    <div id="cart-overlay" onclick="closeCheckout()"></div>
+
+    <nav
+      class="navbar-custom text-white py-4 px-6 sticky top-0 z-50 shadow-md bg-red-700"
+    >
+      <div class="container mx-auto flex justify-between items-center">
+        <a
+          href="#"
+          class="text-xl md:text-2xl font-black tracking-tighter flex items-center gap-2"
+        >
+          <i class="fas fa-fire-alt text-yellow-400"></i>
+          <span>MIE<span class="text-yellow-400">GACOR</span></span>
+        </a>
+
+        <button
+          onclick="openCheckout()"
+          class="bg-yellow-400 text-red-700 px-5 py-2 rounded-full font-bold shadow-lg hover:bg-white transition text-xs md:text-sm flex items-center gap-2"
+        >
+          <i class="fas fa-shopping-cart"></i>
+          <span id="cart-count">0</span> Item
+        </button>
+      </div>
+    </nav>
+
+    <header
+      id="home"
+      class="relative h-[40vh] md:h-[60vh] flex items-center justify-center text-center text-white px-4"
+    >
+      <div class="absolute inset-0 z-0 overflow-hidden">
+        <img
+          src="https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&q=80&w=1920"
+          class="w-full h-full object-cover brightness-50"
+        />
+      </div>
+      <div class="relative z-10">
+        <h1 class="text-4xl md:text-7xl font-black mb-2 italic uppercase">
+          Pedasnya <span class="text-yellow-400">Juara!</span>
+        </h1>
+        <p
+          class="text-sm md:text-lg font-medium text-slate-200 uppercase tracking-widest"
+        >
+          Mie Nomor 1 di Indonesia
+        </p>
+      </div>
+    </header>
+
+    <section id="menu" class="container mx-auto py-10 md:py-16 px-4">
+      <div class="text-center mb-8 md:mb-12">
+        <h2
+          class="text-3xl md:text-4xl font-black text-slate-800 uppercase italic"
+        >
+          Menu <span class="text-red-600">Andalan</span>
+        </h2>
+        <div class="w-16 h-1.5 bg-red-600 mx-auto mt-2 rounded-full"></div>
+      </div>
+
+      <div
+        id="main-menu-container"
+        class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-8"
+      ></div>
+    </section>
+
+    <section
+      id="checkout-page"
+      class="fixed inset-y-0 right-0 z-[100] w-full md:w-[400px] bg-white shadow-2xl hidden flex-col border-l-0 md:border-l-4 border-red-600 rounded-t-[30px] md:rounded-t-none mt-[10vh] md:mt-0"
+    >
+      <div
+        class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto mt-4 md:hidden"
+        onclick="closeCheckout()"
+      ></div>
+
+      <div class="flex-grow flex flex-col p-6 overflow-hidden">
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-xl font-black italic uppercase text-slate-800">
+            Pesanan <span class="text-red-600">Kamu</span>
+          </h2>
+          <button
+            onclick="closeCheckout()"
+            class="bg-slate-100 text-slate-500 w-10 h-10 rounded-full flex items-center justify-center hover:bg-red-500 hover:text-white transition"
+          >
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <div
+          id="checkout-list"
+          class="flex-grow space-y-4 overflow-y-auto mb-6 pr-2"
+        ></div>
+
+        <div class="border-t border-slate-100 pt-4 bg-white">
+          <div
+            class="bg-slate-50 p-4 rounded-2xl mb-4 flex justify-between items-center"
+          >
+            <span class="font-bold text-slate-500 uppercase text-xs"
+              >Total Bayar</span
+            >
+            <span id="total-checkout" class="text-2xl font-black text-red-600"
+              >Rp 0</span
+            >
+          </div>
+          <button
+            onclick="payNow()"
+            class="w-full bg-green-500 text-white py-4 rounded-xl font-black text-lg shadow-lg hover:bg-green-600 transition flex items-center justify-center gap-3"
+          >
+            <i class="fab fa-whatsapp text-2xl"></i> PESAN SEKARANG
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="bg-slate-900 text-white py-10 px-6 text-center">
+      <p class="text-slate-500 text-xs mb-4 uppercase tracking-widest">
+        &copy; 2026 Mie Gacor - Pedasnya Juara!
+      </p>
+      <a
+        href="admin/admin.html"
+        class="text-slate-800 hover:text-slate-700 text-[9px] font-bold uppercase"
+        >System Access</a
+      >
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>
